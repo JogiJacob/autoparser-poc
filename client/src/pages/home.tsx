@@ -27,6 +27,10 @@ export default function Home() {
       console.log('WebSocket message received:', message);
       
       switch (message.type) {
+        case 'connection':
+          // Silent connection acknowledgment, don't show toast for this
+          break;
+          
         case 'processing_update':
           const { instrumentDataId, status, progress, message: updateMessage } = message.data;
           
@@ -107,20 +111,28 @@ export default function Home() {
       }
     },
     onConnect: () => {
-      toast({
-        title: "Connected",
-        description: "Real-time updates are now active.",
-        duration: 2000,
-      });
+      // Only show connection toast if we were previously disconnected
+      if (connectionStatus === 'disconnected' || connectionStatus === 'error') {
+        toast({
+          title: "Connected",
+          description: "Real-time updates are now active.",
+          duration: 2000,
+        });
+      }
     },
     onDisconnect: () => {
-      toast({
-        title: "Disconnected",
-        description: "Real-time updates are temporarily unavailable.",
-        variant: "destructive",
-        duration: 3000,
-      });
+      // Only show disconnect toast if we were previously connected
+      if (connectionStatus === 'connected') {
+        toast({
+          title: "Connection Lost",
+          description: "Attempting to reconnect...",
+          variant: "destructive",
+          duration: 3000,
+        });
+      }
     },
+    reconnectAttempts: 3,
+    reconnectDelay: 2000,
   });
 
   // Fetch instrument data
@@ -377,7 +389,7 @@ export default function Home() {
                   </p>
                   {item.metadata && (
                     <p className="text-xs text-gray-400 mt-1">
-                      {(item.metadata as InstrumentMetadata)?.instrumentType || 'Unknown instrument'}
+                      {String((item.metadata as InstrumentMetadata)?.instrumentType || 'Unknown instrument')}
                     </p>
                   )}
                 </div>

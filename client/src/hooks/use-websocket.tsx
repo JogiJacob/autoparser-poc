@@ -62,13 +62,13 @@ export function useWebSocket(options: WebSocketHookOptions = {}) {
         }
       };
 
-      ws.current.onclose = () => {
+      ws.current.onclose = (event) => {
         setIsConnected(false);
         setConnectionStatus('disconnected');
         onDisconnect?.();
 
-        // Attempt to reconnect
-        if (reconnectCount.current < reconnectAttempts) {
+        // Only attempt to reconnect if it wasn't a clean close
+        if (event.code !== 1000 && reconnectCount.current < reconnectAttempts) {
           reconnectCount.current++;
           reconnectTimeout.current = setTimeout(() => {
             connect();
@@ -116,7 +116,7 @@ export function useWebSocket(options: WebSocketHookOptions = {}) {
     return () => {
       disconnect();
     };
-  }, [connect, disconnect]);
+  }, []); // Empty dependency array to only connect once
 
   return {
     isConnected,
