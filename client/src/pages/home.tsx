@@ -111,28 +111,15 @@ export default function Home() {
       }
     },
     onConnect: () => {
-      // Only show connection toast if we were previously disconnected
-      if (connectionStatus === 'disconnected' || connectionStatus === 'error') {
-        toast({
-          title: "Connected",
-          description: "Real-time updates are now active.",
-          duration: 2000,
-        });
-      }
+      // Silent connection - no toast to avoid spam
+      console.log('WebSocket connected');
     },
     onDisconnect: () => {
-      // Only show disconnect toast if we were previously connected
-      if (connectionStatus === 'connected') {
-        toast({
-          title: "Connection Lost",
-          description: "Attempting to reconnect...",
-          variant: "destructive",
-          duration: 3000,
-        });
-      }
+      // Silent disconnect - no toast to avoid spam
+      console.log('WebSocket disconnected');
     },
-    reconnectAttempts: 3,
-    reconnectDelay: 2000,
+    reconnectAttempts: 0, // Disable automatic reconnection to stop error popups
+    reconnectDelay: 5000,
   });
 
   // Fetch instrument data
@@ -389,7 +376,7 @@ export default function Home() {
                   </p>
                   {item.metadata && (
                     <p className="text-xs text-gray-400 mt-1">
-                      {String((item.metadata as InstrumentMetadata)?.instrumentType || 'Unknown instrument')}
+                      {(item.metadata as InstrumentMetadata)?.instrumentType || 'Unknown instrument'}
                     </p>
                   )}
                 </div>
